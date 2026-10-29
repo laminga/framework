@@ -18,6 +18,9 @@ class Headers
 
 	public static function SetErrorHeader(string $error) : void
 	{
+		if (!mb_check_encoding($error, 'UTF-8')) {
+        $error = mb_convert_encoding($error, 'UTF-8', 'ISO-8859-1');
+    }
 		header('Error-Header: ' . rawurlencode($error));
 	}
 }
