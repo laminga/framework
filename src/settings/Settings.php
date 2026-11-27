@@ -107,8 +107,9 @@ class Settings
 	public bool $useArks = true;
 
 	// Proveedores externos
-	public bool $useLaReferencia = true;
-	public bool $useScielo = true;
+	// TODO: Borrar cuando se pase a producción nuevo diseño.
+	public bool $useLaReferencia = false;
+	public bool $useScielo = false;
 
 	// Mirrors
 	public string $publicCacheURL = '';
