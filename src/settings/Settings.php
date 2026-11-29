@@ -117,6 +117,7 @@ class Settings
 	// otras globales
 	public string $section = '';
 	public string $supportMail = '';
+	public bool $sendFeedback = true;
 
 	public function Initialize(string $rootPath) : void
 	{
