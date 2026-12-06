@@ -629,11 +629,8 @@ class Db
 	public function ensureBegin() : bool
 	{
 		if ($this->isInTransaction == false)
-		{
 			return $this->begin();
-		}
-		else
-			return true;
+		return true;
 	}
 
 	public function ensureCommit() : bool

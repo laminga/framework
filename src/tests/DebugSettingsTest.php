@@ -14,7 +14,7 @@ use PHPUnit\Framework\TestCase;
  */
 class DebugSettingsTest extends TestCase
 {
-	private string|false $original;
+	private string | false $original;
 
 	protected function setUp() : void
 	{
