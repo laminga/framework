@@ -800,24 +800,25 @@ class IO
 		return false;
 	}
 
+	/**
+	 * La cantidad de archivos y carpetas, contando la carpeta misma. No sigue enlaces simbólicos y, como `find`, cuenta las
+	 * carpetas sin permiso de lectura sin entrar en ellas.
+	 */
 	public static function GetDirectoryInodesCount(string $dir) : int
-	{
-		Profiling::BeginTimer();
-		$ret = System::RunCommandRaw('find ' . $dir . '/. | wc -l');
-		Profiling::EndTimer();
-		return (int)$ret['lastLine'];
-	}
-
-	public static function GetDirectorySizeUnix(string $dir) : int
 	{
 		try
 		{
 			Profiling::BeginTimer();
-			$ret = System::RunCommandRaw('/usr/bin/du -sb ' . $dir);
-			$pos = strpos($ret['lastLine'], "\t");
-			if($pos === false)
+			if(is_dir($dir) == false)
 				return 0;
-			return (int)substr($ret['lastLine'], 0, $pos);
+
+			$flags = \FilesystemIterator::SKIP_DOTS | \FilesystemIterator::CURRENT_AS_PATHNAME;
+			$iterator = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($dir, $flags),
+				\RecursiveIteratorIterator::SELF_FIRST, \RecursiveIteratorIterator::CATCH_GET_CHILD);
+			$count = 1;
+			foreach($iterator as $_)
+				$count++;
+			return $count;
 		}
 		finally
 		{
@@ -825,17 +826,24 @@ class IO
 		}
 	}
 
+	/**
+	 * Ya no la usa `GetDirectorySize`: Se conserva por compatibilidad.
+	 * TODO: Si no se usa en poblaciones se puede borrar.
+	 */
+	public static function GetDirectorySizeUnix(string $dir) : int
+	{
+		$ret = self::GetDirectorySize($dir, true);
+		return (int)$ret['size'];
+	}
+
 	public static function GetDirectorySize(string $dir, bool $sizeOnly = false) : array
 	{
 		try
 		{
 			Profiling::BeginTimer();
-			if(System::IsWindows())
-				return self::GetDirectorySizeWin($dir);
-
-			$ret = ['size' => self::GetDirectorySizeUnix($dir)];
-			if ($sizeOnly == false)
-				$ret['inodes'] = self::GetDirectoryInodesCount($dir);
+			$ret = self::doGetDirectorySize($dir);
+			if ($sizeOnly)
+				return ['size' => $ret['size']];
 
 			return $ret;
 		}
@@ -845,7 +853,7 @@ class IO
 		}
 	}
 
-	private static function GetDirectorySizeWin(string $dir) : array
+	private static function doGetDirectorySize(string $dir) : array
 	{
 		if(($dh = self::OpenDirNoWarning($dir)) == false)
 			return ['size' => 0, 'inodes' => 0];
@@ -866,7 +874,7 @@ class IO
 				}
 				else
 				{
-					$data = self::GetDirectorySizeWin($item);
+					$data = self::doGetDirectorySize($item);
 					$size += $data['size'];
 					$inodes += $data['inodes'];
 				}
