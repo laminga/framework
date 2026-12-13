@@ -4,8 +4,7 @@ namespace minga\framework;
 
 class WebConnection
 {
-	// TODO: descomentar y ponerlo como tipo cuando se migre a php 8
-	/** @var \CurlHandle */
+	/** @var ?\CurlHandle */
 	protected $ch;
 	/** @var ?resource */
 	protected $cherr = null;

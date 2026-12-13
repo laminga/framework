@@ -99,8 +99,7 @@ class Image
 				$plte = (stripos($line, 'PLTE') !== false);
 			if ($trns == false)
 				$trns = (stripos($line, 'tRNS') !== false);
-			if ($idat == false)
-				$idat = (stripos($line, 'IDAT') !== false);
+			$idat = (stripos($line, 'IDAT') !== false);
 			if ($idat == false && !($plte && $trns))
 				$continue = true;
 		}
