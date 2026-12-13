@@ -300,7 +300,7 @@ class IO
 	}
 
 	/**
-	 * @return array<string, array<string, string>>
+	 * @return array<int|string, array<string, string>>
 	 */
 	public static function ReadEscapedIniFileWithSections(string $file) : array
 	{
