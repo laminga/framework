@@ -17,7 +17,7 @@
 		"php": ">=7.4.0",
 		"defuse/php-encryption": "^2.2",
 		"geoip2/geoip2": "^2.9",
-		"rodrigoq/phpmailersendgrid": "^1.0",
+		"rodrigoq/phpmailersendgrid": "^1.1.0",
 		"twig/twig": "^3.00",
 		"rodrigoq/lusitanian-oauth": "^2.0",
 		"rodrigoq/simple-html-dom": "^1.5"

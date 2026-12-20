@@ -20,9 +20,14 @@ class LibreOffice
 
 	public static function GetExecutable() : string
 	{
+		$path = Context::Settings()->WordConversion()->LibreOfficeLinuxPath;
 		if(System::IsWindows())
-			return Context::Settings()->WordConversion()->LibreOfficeWindowsPath;
-		return "libreoffice";
+			$path = Context::Settings()->WordConversion()->LibreOfficeWindowsPath;
+
+		if($path == "")
+			throw new ErrorException("Debe setear el path de libreoffice.");
+
+		return $path;
 	}
 
 	public static function CheckLibreOffice() : void

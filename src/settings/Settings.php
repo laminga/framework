@@ -38,6 +38,11 @@ class Settings
 	public bool $allowExport = true;
 	public bool $allowExportDoc = false;
 
+	public bool $canEditHelp = false;
+
+	/** Activa la instrumentación que necesitan las pruebas automáticas de Arturito (data-testid y window.__arturito). Solo en entornos de prueba. */
+	public bool $arturitoEnabled = false;
+
 	public bool $showNewUploading = false;
 	public bool $showMoveUrl = false;
 
@@ -102,8 +107,9 @@ class Settings
 	public bool $useArks = true;
 
 	// Proveedores externos
-	public bool $useLaReferencia = true;
-	public bool $useScielo = true;
+	// TODO: Borrar cuando se pase a producción nuevo diseño.
+	public bool $useLaReferencia = false;
+	public bool $useScielo = false;
 
 	// Mirrors
 	public string $publicCacheURL = '';
@@ -111,6 +117,7 @@ class Settings
 	// otras globales
 	public string $section = '';
 	public string $supportMail = '';
+	public bool $sendFeedback = true;
 
 	public function Initialize(string $rootPath) : void
 	{

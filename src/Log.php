@@ -312,7 +312,7 @@ class Log
 	public static function InternalExceptionToText($exception) : string
 	{
 		$message = $exception->getMessage();
-		if (is_a($exception, MingaException::class) && $exception->getInnerException() != null)
+		if (is_a($exception, MingaException::class))
 		{
 			$inner = $exception->getInnerException();
 			if ($inner != null)
@@ -322,8 +322,6 @@ class Log
 					$inner->getCode(), $inner->getMessage(), $inner->getFile(),
 					$inner->getLine(), $inner->getTraceAsString());
 			}
-			return self::InternalErrorToText($exception->getCode(), $message, $exception->getFile(),
-				$exception->getLine(), [], $exception->getTraceAsString(), $inner);
 		}
 		return self::InternalErrorToText($exception->getCode(), $message, $exception->getFile(),
 			$exception->getLine(), [], $exception->getTraceAsString());
@@ -442,7 +440,7 @@ class Log
 		if ($silent)
 			$message .= ' (silently processed)';
 
-		if (is_a($exception, MingaException::class) && $exception->getInnerException())
+		if (is_a($exception, MingaException::class))
 		{
 			$inner = $exception->getInnerException();
 			if ($inner != null)
@@ -452,8 +450,6 @@ class Log
 					$inner->getCode(), $inner->getMessage(), $inner->getFile(),
 					$inner->getLine(), $inner->getTraceAsString());
 			}
-			return self::LogError($exception->getCode(), $message, $exception->getFile(),
-				$exception->getLine(), [], $exception->getTraceAsString(), $inner);
 		}
 		return self::LogError($exception->getCode(), $message, $exception->getFile(),
 			$exception->getLine(), [], $exception->getTraceAsString());

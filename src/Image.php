@@ -87,22 +87,20 @@ class Image
 
 		//8 bit pngs
 		$fd = fopen($file, 'r');
-		$continue = true;
 		$plte = false;
 		$trns = false;
 		$idat = false;
-		while($continue === true)
+		$overlap = '';
+		while($idat == false && !($plte && $trns) && feof($fd) == false)
 		{
-			$continue = false;
-			$line = fread($fd, 1024);
+			// Se conserva el final de la lectura anterior porque una marca puede quedar partida entre dos.
+			$block = $overlap . fread($fd, 1024);
 			if ($plte == false)
-				$plte = (stripos($line, 'PLTE') !== false);
+				$plte = (stripos($block, 'PLTE') !== false);
 			if ($trns == false)
-				$trns = (stripos($line, 'tRNS') !== false);
-			if ($idat == false)
-				$idat = (stripos($line, 'IDAT') !== false);
-			if ($idat == false && !($plte && $trns))
-				$continue = true;
+				$trns = (stripos($block, 'tRNS') !== false);
+			$idat = (stripos($block, 'IDAT') !== false);
+			$overlap = substr($block, -3);
 		}
 		fclose($fd);
 		return $plte && $trns;
