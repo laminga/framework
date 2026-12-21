@@ -475,11 +475,6 @@ class Str
 		return substr($haystack, -$length) === $needle;
 	}
 
-	private static function InsecureHash(string $cad) : string
-	{
-		return crypt($cad, 'universo');
-	}
-
 	public static function SecurePasswordHash(string $password) : string
 	{
 		return password_hash($password, PASSWORD_DEFAULT);
@@ -487,12 +482,7 @@ class Str
 
 	public static function ValidatePassword(string $password, string $hash, ?bool &$needRehash) : bool
 	{
-		if ($hash === self::InsecureHash($password))
-		{
-			$needRehash = true;
-			return true;
-		}
-		else if (password_verify($password, $hash))
+		if (password_verify($password, $hash))
 		{
 			$needRehash = password_needs_rehash($hash, PASSWORD_DEFAULT);
 			return true;
