@@ -90,10 +90,7 @@ class PdfReader
 			if(trim($data[0]) == 'Pages')
 				$ret['pages'] = (int)trim($data[1]);
 			else if(trim($data[0]) == 'Encrypted')
-			{
-				$ret['encrypted']
-					= Str::StartsWith(trim($data[1]), 'yes');
-			}
+				$ret['encrypted'] = trim($data[1]) !== 'no';
 
 		}
 		return $ret;
