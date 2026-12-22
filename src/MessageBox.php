@@ -19,7 +19,23 @@ class MessageBox
 		self::ThrowMessage($message, $action);
 	}
 
+	/**
+	 * @param string $message Texto: la aplicación lo muestra tal cual. Un mensaje con marcado usa `ThrowHtmlMessage`.
+	 */
 	public static function ThrowMessage(string $message, string $action = '', string $title = '__Atención', string $caption = '__Continuar') : void
+	{
+		self::ShowWithAction($message, false, $action, $title, $caption);
+	}
+
+	/**
+	 * @param string $html Marcado armado por el código; quien llama escapa con `htmlspecialchars` cada dato que intercala.
+	 */
+	public static function ThrowHtmlMessage(string $html, string $action = '', string $title = '__Atención', string $caption = '__Continuar') : void
+	{
+		self::ShowWithAction($html, true, $action, $title, $caption);
+	}
+
+	private static function ShowWithAction(string $message, bool $isHtml, string $action, string $title, string $caption) : void
 	{
 		if($title == '__Atención')
 			$title = Context::Trans('Atención');
@@ -31,7 +47,8 @@ class MessageBox
 		self::$IsThrowingMessage = true;
 		if (Context::Settings()->isFramed)
 		{
-			echo "<!doctype html><html><head><meta charset='utf-8'></head><body onload=\"parent.ThrowMessage('" . Str::EscapeJavascript($message) . "');\"></body></html>";
+			$call = 'parent.ThrowMessage(' . json_encode($message, JSON_INVALID_UTF8_SUBSTITUTE) . ');';
+			echo "<!doctype html><html><head><meta charset='utf-8'></head><body onload=\"" . htmlspecialchars($call) . "\"></body></html>";
 			exit();
 		}
 
@@ -45,6 +62,7 @@ class MessageBox
 		$params = [
 			'page' => $title,
 			'message' => $message,
+			'isHtml' => $isHtml,
 			'caption' => $caption,
 			'action' => $action,
 		];
@@ -79,9 +97,23 @@ class MessageBox
 
 	public static function ThrowBackMessage(string $message) : void
 	{
+		self::ShowWithReturn($message, false);
+	}
+
+	/**
+	 * @param string $html Como en `ThrowHtmlMessage`.
+	 */
+	public static function ThrowHtmlBackMessage(string $html) : void
+	{
+		self::ShowWithReturn($html, true);
+	}
+
+	private static function ShowWithReturn(string $message, bool $isHtml) : void
+	{
 		$params = [
 			'page' => 'Oops!',
 			'message' => $message,
+			'isHtml' => $isHtml,
 			'useSearchBar' => 'false',
 			'caption' => Context::Trans('Volver'),
 			'action' => 'history.back();',
@@ -178,10 +210,10 @@ class MessageBox
 
 		self::Set404NotFoundHeaders();
 		Performance::SetController('cErrDocNotFound', 'Show');
-		$link = '<a href="' . $url . '">' . $fullName . '</a>';
-		self::ThrowMessage(Context::Trans('El documento <b>{file}</b> no está disponible.<p>Sin embargo, '
+		$link = '<a href="' . htmlspecialchars($url) . '">' . htmlspecialchars($fullName) . '</a>';
+		self::ThrowHtmlMessage(Context::Trans('El documento <b>{file}</b> no está disponible.<p>Sin embargo, '
 			. 'si así lo desea, lo invitamos a visitar el perfil de {link} para consultar otros documentos relacionados.</p>',
-			['{file}' => $file, '{link}' => $link]), $url, $fullName . ' - ' . $location);
+			['{file}' => htmlspecialchars($file), '{link}' => $link]), $url, $fullName . ' - ' . $location);
 	}
 
 	public static function ThrowInternalServerError(?\Exception $exception = null) : void
@@ -192,8 +224,8 @@ class MessageBox
 			$log = '<p>' . Log::FormatTraceLog(debug_backtrace());
 			$msg = '';
 			if ($exception != null)
-				$msg = $exception->getMessage();
-			MessageBox::ThrowMessage(Context::Trans('Oops. Se produjo un error… por favor, intente nuevamente en unos instantes.')
+				$msg = htmlspecialchars($exception->getMessage());
+			MessageBox::ThrowHtmlMessage(Context::Trans('Oops. Se produjo un error… por favor, intente nuevamente en unos instantes.')
 				. ' ' . $msg . $log, Context::Settings()->GetMainServerPublicUrl());
 		}
 		MessageBox::ThrowMessage(Context::Trans('Oops. Se produjo un error… por favor, intente nuevamente en unos instantes.'),
@@ -207,8 +239,8 @@ class MessageBox
 		if (Context::Settings()->Debug()->debug)
 		{
 			$log = Log::FormatTraceLog(debug_backtrace());
-			MessageBox::ThrowMessage(Context::Trans('Página no encontrada.')
-				. ' ' . $extraInfo . $log, Context::Settings()->GetMainServerPublicUrl());
+			MessageBox::ThrowHtmlMessage(Context::Trans('Página no encontrada.')
+				. ' ' . htmlspecialchars($extraInfo) . $log, Context::Settings()->GetMainServerPublicUrl());
 		}
 		MessageBox::ThrowMessage(Context::Trans('Página no encontrada.'), Context::Settings()->GetMainServerPublicUrl());
 	}
@@ -220,8 +252,8 @@ class MessageBox
 		if (Context::Settings()->Debug()->debug)
 		{
 			$log = Log::FormatTraceLog(debug_backtrace());
-			MessageBox::ThrowMessage(Context::Trans('Acceso denegado.')
-				. ' ' . $extraInfo . $log, Context::Settings()->GetMainServerPublicUrl());
+			MessageBox::ThrowHtmlMessage(Context::Trans('Acceso denegado.')
+				. ' ' . htmlspecialchars($extraInfo) . $log, Context::Settings()->GetMainServerPublicUrl());
 		}
 		MessageBox::ThrowMessage(Context::Trans('Acceso denegado.'), Context::Settings()->GetMainServerPublicUrl());
 	}

@@ -115,13 +115,11 @@ class PhpSession
 			exit();
 		}
 
+		// Lax: otro sitio no puede enviar formularios con la sesión, pero los enlaces (por ejemplo, de un correo) la conservan.
 		if (Context::Settings()->allowCrossSiteSessionCookie)
-		{
-			session_set_cookie_params(["SameSite" => "none"]);
-			session_set_cookie_params(["Secure" => true]);
-		}
+			session_set_cookie_params(['samesite' => 'None', 'secure' => true, 'httponly' => true]);
 		else
-			session_set_cookie_params(["Secure" => Request::IsSecure()]);
+			session_set_cookie_params(['samesite' => 'Lax', 'secure' => Request::IsSecure(), 'httponly' => true]);
 
 
 		if (Context::Settings()->allowPHPSessionCacheResults)

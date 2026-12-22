@@ -56,7 +56,7 @@ class Log
 
 		$filtered = false;
 		if (Context::Settings()->Debug()->showErrors)
-			$textToShow = $text;
+			$textToShow = str_replace(htmlspecialchars("<br>\r\n"), "<br>\r\n", htmlspecialchars($text));
 		else
 		{
 			if(Str::Contains($errorMessage, '/')
@@ -73,7 +73,7 @@ class Log
 				$textToShow = Context::Trans('Se produjo un error');
 			}
 			else
-				$textToShow = Context::Trans('Se produjo un error') . ': ' . $errorMessage;
+				$textToShow = Context::Trans('Se produjo un error') . ': ' . htmlspecialchars((string)$errorMessage);
 
 			$linkMail = '<a href="mailto:' . Context::Settings()->GetSupportMail() . '">' . Context::Settings()->GetSupportMail() . '</a>';
 			$textToShow .= '.<p>' . Context::Trans('Por favor, intente nuevamente. De persistir el error, póngase en contacto con soporte enviando un mensaje a {linkMail} describiendo el inconveniente.', ['{linkMail}' => $linkMail]) . '</p>';
@@ -414,7 +414,7 @@ class Log
 				exit();
 			}
 			Headers::SetErrorHeader("[PD-E]:" . $e->getMessage());
-			MessageBox::ThrowBackMessage($textToShow);
+			MessageBox::ThrowHtmlBackMessage($textToShow);
 			exit();
 		}
 	}

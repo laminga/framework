@@ -25,6 +25,7 @@ class Cookies
 			'secure' => $secure,
 			// or false
 			'httponly' => true,
+			'samesite' => 'Lax',
 		];
 		if (Context::Settings()->allowCrossSiteSessionCookie)
 		{
