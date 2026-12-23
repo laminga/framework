@@ -6,6 +6,8 @@ class IO
 {
 	private static array $compressedDirectories;
 
+	private const RESERVED_INI_KEYS = ['null', 'yes', 'no', 'true', 'false', 'on', 'off', 'none'];
+
 	public static function AppendAllBytes(string $filename, $bytes) : bool
 	{
 		$ret = file_put_contents($filename, $bytes, FILE_APPEND);
@@ -334,10 +336,40 @@ class IO
 
 	private static function AssocArraySectionToString(string $section, array $assocArr) : string
 	{
-		$content = "[" . $section . "]\r\n";
+		$content = self::SectionHeader($section) . "\r\n";
 		foreach($assocArr as $key => $value)
+		{
+			if (self::IsValidIniKey($key) == false)
+				throw new ErrorException('Nombre de clave no válido: ' . json_encode((string)$key, JSON_INVALID_UTF8_SUBSTITUTE));
 			$content .= $key . "=" . urlencode($value) . "\r\n";
+		}
 		return $content;
+	}
+
+	private static function SectionHeader(string $section) : string
+	{
+		if (preg_match('/[\x00\r\n]/', $section) === 1)
+			throw new ErrorException('Nombre de sección no válido: ' . json_encode($section, JSON_INVALID_UTF8_SUBSTITUTE));
+
+		// Sin comillas, parse_ini quita las comillas del nombre, corta en ']' o ';' y expande '${...}'.
+		if (preg_match('/["\';\]]|\$\{|[\\\\$]\z/', $section) === 0)
+			return '[' . $section . ']';
+		// Entre comillas simples el nombre se lee literal.
+		if (str_contains($section, "'") == false)
+			return "['" . $section . "']";
+		return '["' . addcslashes($section, '"\\$') . '"]';
+	}
+
+	/**
+	 * Indica si la clave puede escribirse en un archivo INI y volver a leerse igual.
+	 */
+	public static function IsValidIniKey(string $key) : bool
+	{
+		if ($key === '' || $key !== trim($key))
+			return false;
+		if (in_array(strtolower($key), self::RESERVED_INI_KEYS, true))
+			return false;
+		return preg_match('/[\[\]=;"(){}|&~!^$\x00-\x1f]/', $key) === 0;
 	}
 
 	public static function WriteIniFile(string $file, array $assocArr) : bool

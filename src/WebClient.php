@@ -232,7 +232,9 @@ class WebClient
 				if ($line != '' && Str::Contains($line, ': '))
 				{
 					[$key, $value] = explode(': ', $line);
-					$headers[$key] = $value;
+					// El nombre lo elige el sitio externo y no todos pueden guardarse en un archivo INI.
+					if (IO::IsValidIniKey($key))
+						$headers[$key] = $value;
 				}
 			}
 
