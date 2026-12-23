@@ -4,6 +4,9 @@ namespace minga\framework;
 
 class ExifTool
 {
+	/** Desde, hasta, desplazamiento y máscara, como los pide mb_encode_numericentity. */
+	private const NON_ASCII = [0x80, 0x10FFFF, 0, 0x1FFFFF];
+
 	public static function GetBinary() : string
 	{
 		$binPath = Context::Paths()->GetBinPath();
@@ -19,7 +22,7 @@ class ExifTool
 		$authors = self::PrepareText($authors);
 
 		// XMP-dc:Creator es el autor que muestran los lectores cuando el PDF ya trae metadatos XMP.
-		$args = '-overwrite_original -L -Producer="AAcademica.org" -Author='
+		$args = '-overwrite_original -E -Producer="AAcademica.org" -Author='
 			. $authors . ' -XMP-dc:Creator=' . $authors . ' -Title=' . $title . ' "' . $file . '"';
 
 		$ret = self::Run($args);
@@ -27,11 +30,16 @@ class ExifTool
 		return $ret;
 	}
 
+	/**
+	 * Las letras acentuadas se pasan como entidades (opción -E), porque `escapeshellarg` las descarta según la configuración
+	 * regional del servidor.
+	 */
 	private static function PrepareText(string $text) : string
 	{
-		$text = Str::Convert($text, 'ISO-8859-1', 'UTF-8', true, true);
-		$text = str_replace(["\r", "\n"], ' ', $text);
-		return escapeshellarg(trim($text));
+		$text = trim(str_replace(["\r", "\n"], ' ', $text));
+		$text = str_replace('&', '&amp;', $text);
+		$text = mb_encode_numericentity($text, self::NON_ASCII, 'UTF-8');
+		return escapeshellarg($text);
 	}
 
 	private static function Run(string $args) : bool
