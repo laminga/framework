@@ -62,7 +62,7 @@ class Ghostscript
 			$targetFile = IO::GetTempFilename() . ".pdf";
 
 			$args = '-dNOPAUSE -dBATCH -sDEVICE=pdfwrite -sOutputFile="'
-				. $targetFile . '" -c .setpdfwrite -f "' . $file . '"';
+				. $targetFile . '" -f "' . $file . '"';
 
 			if (self::Run($args) == false)
 				IO::Delete($targetFile);
@@ -111,6 +111,8 @@ class Ghostscript
 		$bits = System::GetArchitecture();
 
 		$exeFile = Context::Paths()->GetBinPath() . self::GHOSTSCRIPT . $bits;
+		// El documento puede traer instrucciones propias: así no accede a otros archivos ni ejecuta comandos.
+		$args = '-dSAFER ' . $args;
 
 		$out = System::RunCommandGS($exeFile, $args, $retCode);
 
