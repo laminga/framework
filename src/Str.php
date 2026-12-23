@@ -795,6 +795,17 @@ class Str
 		return mb_check_encoding($str, 'UTF-8');
 	}
 
+	/**
+	 * El texto en UTF-8. Lo que no es UTF-8 válido se toma como Windows-1252, que es como llegan los acentos en
+	 * direcciones de enlaces antiguos (`P%E9rez`).
+	 */
+	public static function EnsureUtf8(string $str) : string
+	{
+		if (self::IsUtf8($str))
+			return $str;
+		return mb_convert_encoding($str, 'UTF-8', 'Windows-1252');
+	}
+
 	public static function GetNWords(string $str, int $n) : string
 	{
 		$unicode = '';
