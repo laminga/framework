@@ -18,8 +18,9 @@ class ExifTool
 		$title = self::PrepareText($title);
 		$authors = self::PrepareText($authors);
 
+		// XMP-dc:Creator es el autor que muestran los lectores cuando el PDF ya trae metadatos XMP.
 		$args = '-overwrite_original -L -Producer="AAcademica.org" -Author='
-			. $authors . ' -Title=' . $title . ' "' . $file . '"';
+			. $authors . ' -XMP-dc:Creator=' . $authors . ' -Title=' . $title . ' "' . $file . '"';
 
 		$ret = self::Run($args);
 		Profiling::EndTimer();

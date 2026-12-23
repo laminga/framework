@@ -4,15 +4,23 @@ namespace minga\framework;
 
 class Qpdf
 {
+	private const EXIT_OK = 0;
+	/** El archivo se generó, pero el original tenía defectos que se repararon al leerlo. */
+	private const EXIT_WARNINGS = 3;
+
+	/**
+	 * Antepone la carátula al original y quita la protección que no exige una clave para abrirlo.
+	 */
 	public static function Merge(string $coverFile, string $originalFile, string $targetFile, string $title, string $authors) : bool
 	{
 		Profiling::BeginTimer();
 		try
 		{
-			$args = '--empty "' . $targetFile . '" --pages "' . $coverFile . '" "' . $originalFile . '" --';
+			// El original es el documento base: con --empty se pierden sus marcadores y dejan de funcionar sus enlaces internos.
+			$args = '"' . $originalFile . '" --decrypt --pages "' . $coverFile . '" "' . $originalFile . '" 1-z -- "' . $targetFile . '"';
 
 			IO::Delete($targetFile);
-			if (self::Run($args) == false)
+			if (self::Run($args) == false || file_exists($targetFile) == false)
 			{
 				IO::Delete($targetFile);
 				return false;
@@ -34,7 +42,7 @@ class Qpdf
 
 		$ret = System::RunCommandRaw($exe . ' ' . $args);
 
-		if ($ret['return'] != 0)
+		if ($ret['return'] != self::EXIT_OK && $ret['return'] != self::EXIT_WARNINGS)
 		{
 			$text = 'Qpdf salió con error (código: ' . $ret['return'] . ', error: ' . $ret['output'] . '. '
 				. "\n---------------\nExe: " . $exe . "\n Args:" . $args . "\n------------\n";
