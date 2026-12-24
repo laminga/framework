@@ -13,7 +13,17 @@ class KeysSettingsTest extends TestCaseBase
 	{
 		$ks = new KeysSettings();
 		$ret = $ks->CreateNewRememberKey();
-		$this->assertEquals(strlen($ret), 184);
+		$this->assertEquals(strlen($ret), 92);
+	}
+
+	public function testANewRememberKeyCanBeLoaded() : void
+	{
+		$ks = new KeysSettings();
+		$ks->RememberKey = $ks->CreateNewRememberKey();
+
+		$loaded = Key::loadFromAsciiSafeString($ks->GetRememberKey());
+
+		$this->assertSame($ks->GetRememberKey(), $loaded->saveToAsciiSafeString());
 	}
 
 	public function testDefuseKey() : void

@@ -130,7 +130,7 @@ class KeysSettings
 	public function CreateNewRememberKey() : string
 	{
 		$key = Key::createNewRandomKey();
-		return base64_encode($key->saveToAsciiSafeString());
+		return base64_encode(hex2bin($key->saveToAsciiSafeString()));
 	}
 
 	public function GetRememberKey() : string
