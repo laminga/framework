@@ -23,6 +23,24 @@ class PhpSession
 		self::$sessionValues = null;
 	}
 
+	/**
+	 * Cambia el identificador conservando los datos. Se usa al ingresar, para que no sirva uno conocido de antes.
+	 */
+	public static function RegenerateId() : void
+	{
+		// Quien envía el identificador en la cabecera Session-Id lo conserva: la cabecera volvería a imponer el anterior.
+		$sentId = Params::SafeServer('HTTP_SESSION_ID', 'null');
+		if (Context::Settings()->allowPHPsession && $sentId == 'null')
+		{
+			if (session_status() == PHP_SESSION_NONE)
+				self::SessionStart();
+
+			session_regenerate_id(true);
+			self::$sessionValues = $_SESSION;
+			session_write_close();
+		}
+	}
+
 	public static function SessionId() : string
 	{
 		if (Context::Settings()->allowPHPsession)
