@@ -4,6 +4,8 @@ namespace minga\framework;
 
 class Image
 {
+	public const MaxSidePixels = 10000;
+
 	/**
 	 * Cambia el tamaño de una imagen, pero solo reduce,
 	 * no agranda. Siempre proporcional, tomando a escala
@@ -17,6 +19,7 @@ class Image
 		if($maxWidth == 0 && $maxHeight == 0)
 			return;
 
+		self::CheckDimensions($sourceFile);
 		$ext = IO::GetFileExtension($sourceFile);
 
 		switch(Str::ToLower($ext))
@@ -106,6 +109,19 @@ class Image
 		return $plte && $trns;
 	}
 
+	/**
+	 * GD reserva memoria según las dimensiones declaradas, que no guardan relación con el tamaño del archivo.
+	 */
+	private static function CheckDimensions(string $file) : void
+	{
+		$size = getimagesize($file);
+		if ($size !== false && ($size[0] > self::MaxSidePixels || $size[1] > self::MaxSidePixels))
+		{
+			throw new MessageException('La imagen es demasiado grande: el máximo es de '
+				. self::MaxSidePixels . ' píxeles de ancho y de alto.');
+		}
+	}
+
 	public static function RemoveAlfa(string $file) : void
 	{
 		$ext = IO::GetFileExtension($file);
@@ -115,6 +131,7 @@ class Image
 			return;
 		}
 
+		self::CheckDimensions($file);
 		$renamed = IO::GetTempFilename();
 		IO::Move($file, $renamed);
 
