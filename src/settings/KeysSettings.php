@@ -12,8 +12,7 @@ class KeysSettings
 	// Internas para firmado y hashing
 	public string $HashKeyedKey = '';
 	public string $ExportNavigationKey = '';
-	// Utiliza esta key en forma predeterminada.
-	public string $RememberKey = '3vAAAGS4lKNFO7PKg1vWAy4SnnalgRatxknIrQJhWDvTqe7QTJV4gZD2w+n3EQdzyfi6gBhq3Xo/eUSp7M92ymMeYuo=';
+	public string $RememberKey = '';
 
 	// Obtenidas de terceros
 	public string $RecaptchaSiteKey = '';
