@@ -370,7 +370,7 @@ class Log
 		{
 			self::$isLoggingMailError = true;
 			// Manda el error por mail
-			self::PutToMail(self::RemovePassword($text), MailTypeError::Error);
+			self::PutToMail($text, MailTypeError::Error);
 
 			// Si lo envió sin errores, procesa fatales pendientes
 			FatalErrorSender::SendFatalErrors(true);
@@ -388,7 +388,8 @@ class Log
 
 	private static function RemovePassword(string $text) : string
 	{
-		$words = ['password', 'passwordi', 'pppassword', 'reg_password', 'reg_verification'];
+		$words = ['password', 'passwordi', 'pppassword', 'reg_password', 'reg_verification',
+			'oldpassword', 'newpassword', 'verification'];
 		foreach($words as $word)
 		{
 			if(Str::Contains($text, '[' . $word . ']'))
@@ -515,7 +516,7 @@ class Log
 		$mail = new MailError();
 		$mail->to = Context::Settings()->Mail()->NotifyAddressErrors;
 		$mail->subject = $prefix . 'Error ' . Context::Settings()->applicationName . ' - ' . Date::FormattedArNow() . '-' . Str::UrlencodeFriendly(Context::LoggedUser());
-		$mail->message = $text;
+		$mail->message = self::RemovePassword($text);
 		if (Context::Settings()->isTesting)
 			return true;
 		$mail->SendByType($type);

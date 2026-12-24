@@ -65,9 +65,10 @@ class Traffic
 
 	private static function ShouldSave(string $url, bool $isMegaUser) : bool
 	{
-		if(Str::EndsWith($url, '.png'))
+		$path = explode('?', $url, 2)[0];
+		if(Str::EndsWith($path, '.png'))
 			return false;
-		if(Str::EndsWith($url, '.jpg'))
+		if(Str::EndsWith($path, '.jpg'))
 			return false;
 		if($isMegaUser)
 			return false;
@@ -144,7 +145,9 @@ class Traffic
 	private static function Clean(string $str) : string
 	{
 		$str = str_replace('"', "'", $str);
-		return str_replace("\t", ";", $str);
+		// parse_ini_file interpreta ${...}: sin cerrar, vuelve ilegible el archivo completo.
+		$str = str_replace('$', '%24', $str);
+		return str_replace(["\t", "\r", "\n"], [";", " ", " "], $str);
 	}
 
 	private static function ParseHit(string $value) : array

@@ -58,19 +58,6 @@ class Request
 
 	public static function IP(string $default = '') : string
 	{
-		$ip = Params::SafeServer('HTTP_X_FORWARDED_FOR', $default);
-		if ($ip != $default)
-		{	// Si hay varias, retiene solo la primera
-			$parts = explode(',', $ip);
-			if (count($parts) > 1)
-				$ip = trim($parts[0]);
-		}
-		if ($ip == $default)
-			$ip = Params::SafeServer('HTTP_X_REAL_IP', $default);
-
-		if (filter_var($ip, FILTER_VALIDATE_IP))
-			 return $ip;
-
 		return Params::SafeServer('REMOTE_ADDR', $default);
 	}
 
