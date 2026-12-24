@@ -20,11 +20,12 @@ class Ghostscript
 		Profiling::BeginTimer();
 		self::TruncateMetadata($title, $authors);
 
-		$args = '-dNOPAUSE -dBATCH -sDEVICE=pdfwrite -sOutputFile="'
-			. $targetFile . '" "' . $coverFile . '" "' . $originalFile
-			. '" -c "[/Producer(AAcademica.org)/Author '
-			. self::EscapeUnicode2($authors) . ' /Title '
-			. self::EscapeUnicode2($title) . ' /DOCINFO pdfmark"';
+		$pdfMark = '[/Producer(AAcademica.org)/Author ' . self::EscapeUnicode2($authors)
+			. ' /Title ' . self::EscapeUnicode2($title) . ' /DOCINFO pdfmark';
+
+		$args = '-dNOPAUSE -dBATCH -sDEVICE=pdfwrite -sOutputFile=' . escapeshellarg($targetFile)
+			. ' ' . escapeshellarg($coverFile) . ' ' . escapeshellarg($originalFile)
+			. ' -c ' . escapeshellarg($pdfMark);
 
 		IO::Delete($targetFile);
 		$ret = self::Run($args);
@@ -61,8 +62,8 @@ class Ghostscript
 		{
 			$targetFile = IO::GetTempFilename() . ".pdf";
 
-			$args = '-dNOPAUSE -dBATCH -sDEVICE=pdfwrite -sOutputFile="'
-				. $targetFile . '" -f "' . $file . '"';
+			$args = '-dNOPAUSE -dBATCH -sDEVICE=pdfwrite -sOutputFile='
+				. escapeshellarg($targetFile) . ' -f ' . escapeshellarg($file);
 
 			if (self::Run($args) == false)
 				IO::Delete($targetFile);
@@ -90,7 +91,7 @@ class Ghostscript
 
 			$args = '-dNOPAUSE -dBATCH -sDEVICE=jpeg -dFirstPage=1 -dAlignToPixels=0 -dGridFitTT=2'
 				. ' -dLastPage=1 -dTextAlphaBits=4 -dGraphicsAlphaBits=4 -dJPEGQ=75 -r30'
-				. ' -sOutputFile="' . $targetFile . '" -f "' . $file . '"';
+				. ' -sOutputFile=' . escapeshellarg($targetFile) . ' -f ' . escapeshellarg($file);
 
 			if (self::Run($args) == false)
 				IO::Delete($targetFile);
