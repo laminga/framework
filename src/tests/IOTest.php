@@ -7,6 +7,10 @@ namespace minga\framework\tests;
 use minga\framework\IO;
 use minga\framework\System;
 
+/**
+ * @group aislada
+ * @group core
+ */
 class IOTest extends TestCaseBase
 {
 	public function testRemoveExtension() : void

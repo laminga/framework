@@ -7,6 +7,10 @@ namespace minga\framework\tests;
 use minga\framework\enums\MailTypeError;
 use minga\framework\Log;
 
+/**
+ * @group aislada
+ * @group core
+ */
 class LogTest extends TestCaseBase
 {
 	public function testLogError() : void

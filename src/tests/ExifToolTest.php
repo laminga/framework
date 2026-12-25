@@ -9,6 +9,10 @@ use minga\framework\ExifTool;
 use minga\framework\IO;
 use minga\framework\Str;
 
+/**
+ * @group aislada
+ * @group core
+ */
 class ExifToolTest extends TestCaseBase
 {
 	protected string $testFile = '';

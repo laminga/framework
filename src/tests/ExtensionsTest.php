@@ -6,6 +6,10 @@ namespace minga\framework\tests;
 
 use minga\framework\Extensions;
 
+/**
+ * @group aislada
+ * @group core
+ */
 class ExtensionsTest extends TestCaseBase
 {
 	public function testRemoveInvalidChars() : void

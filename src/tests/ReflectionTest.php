@@ -6,6 +6,10 @@ namespace minga\framework\tests;
 
 use minga\framework\Reflection;
 
+/**
+ * @group aislada
+ * @group core
+ */
 final class ReflectionTest extends TestCaseBase
 {
 	public function testGetMethod() : void

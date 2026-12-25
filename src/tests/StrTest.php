@@ -7,6 +7,10 @@ namespace minga\framework\tests;
 use minga\framework\ErrorException;
 use minga\framework\Str;
 
+/**
+ * @group aislada
+ * @group core
+ */
 class StrTest extends TestCaseBase
 {
 	public function testDecodeEntities() : void

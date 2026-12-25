@@ -7,6 +7,10 @@ namespace minga\framework\tests;
 use Defuse\Crypto\Key;
 use minga\framework\settings\KeysSettings;
 
+/**
+ * @group aislada
+ * @group core
+ */
 class KeysSettingsTest extends TestCaseBase
 {
 	public function testCreateNewRememberKey() : void

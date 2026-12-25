@@ -11,6 +11,7 @@ use PHPUnit\Framework\TestCase;
  * La variable de entorno `AA_DEBUG` puede apagar el debug de la instancia, pero nunca encenderlo.
  *
  * @group aislada
+ * @group core
  */
 class DebugSettingsTest extends TestCase
 {

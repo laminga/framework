@@ -8,6 +8,10 @@ use minga\framework\ErrorException;
 use minga\framework\Reflection;
 use minga\framework\Traffic;
 
+/**
+ * @group aislada
+ * @group core
+ */
 class TrafficTest extends TestCaseBase
 {
 	public function testGetIpLastPart() : void

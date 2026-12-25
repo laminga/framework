@@ -4,6 +4,10 @@ declare(strict_types = 1);
 
 namespace minga\framework\tests;
 
+/**
+ * @group aislada
+ * @group core
+ */
 class PhpExtensionsTest extends TestCaseBase
 {
 	public function testPhpExtensions() : void

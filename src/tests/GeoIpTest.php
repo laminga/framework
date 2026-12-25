@@ -4,12 +4,23 @@ declare(strict_types = 1);
 
 namespace minga\framework\tests;
 
+use GeoIp2\Database\Reader;
 use minga\framework\Date;
 use minga\framework\GeoIp;
 use minga\framework\System;
 
+/**
+ * @group aislada
+ * @group core
+ */
 class GeoIpTest extends TestCaseBase
 {
+	public function setUp() : void
+	{
+		if (class_exists(Reader::class) == false)
+			$this->markTestSkipped('GeoIP2 no está disponible: falta vendor/.');
+	}
+
 	public function testGetCurrentLatLong() : void
 	{
 		$loc = GeoIp::GetCurrentLatLong();

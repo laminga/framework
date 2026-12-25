@@ -7,6 +7,10 @@ namespace minga\framework\tests;
 use minga\framework\Date;
 use minga\framework\ErrorException;
 
+/**
+ * @group aislada
+ * @group core
+ */
 class DateTest extends TestCaseBase
 {
 	public function testFormattedDateToDateTime() : void
