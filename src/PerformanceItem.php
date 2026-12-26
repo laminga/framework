@@ -3,8 +3,8 @@
 namespace minga\framework;
 
 /**
- * Encapsula un registro de m閠ricas de Performance (hits, duraci髇, locking, etc.)
- * y resuelve su serializaci髇/deserializaci髇 en los tres formatos usados en disco:
+ * Encapsula un registro de m茅tricas de Performance (hits, duraci贸n, locking, etc.)
+ * y resuelve su serializaci贸n/deserializaci贸n en los tres formatos usados en disco:
  *  - corto:  hits;duration;locked                                  (locks.txt)
  *  - medio:  hits;duration;locked;dbMs;dbHits                      (controller/user usage)
  *  - largo:  hits;duration;locked;google;mails;dbMs;dbHits;extraHits (dayly usage)
@@ -76,9 +76,9 @@ class PerformanceItem
 	}
 
 	/**
-	 * Replica la l骻ica original de IncrementLargeKey: acumula los valores de este
+	 * Replica la l贸gica original de IncrementLargeKey: acumula los valores de este
 	 * registro (los "viejos") dentro del array de extraHits entrante (los "nuevos"),
-	 * posici髇 a posici髇, y devuelve el resultado.
+	 * posici贸n a posici贸n, y devuelve el resultado.
 	 */
 	public function MergeExtraHitsInto(array $incomingExtraHits) : array
 	{
