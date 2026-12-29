@@ -1052,7 +1052,8 @@ class IO
 		}
 		catch(\Exception $e)
 		{
-			if($e->getCode() !== E_WARNING)
+			// Si el archivo ya no existe, otro proceso lo borró entre file_exists y unlink.
+			if(file_exists($file))
 				Log::HandleSilentException($e);
 		}
 		return false;
