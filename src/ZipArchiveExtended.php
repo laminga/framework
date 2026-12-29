@@ -68,7 +68,7 @@ class ZipArchiveExtended extends \ZipArchive
 						}
 
 						// New file
-						if (@file_put_contents($destination . $relativePath, $this->getFromIndex($i)) === false)
+						if (file_put_contents($destination . $relativePath, $this->getFromIndex($i)) === false)
 							$errors[$i] = $filename;
 					}
 				}

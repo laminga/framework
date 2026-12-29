@@ -8,6 +8,7 @@ use minga\framework\locking\Lock;
 class Log
 {
 	private static bool $isLoggingMailError = false;
+	private static int $reportsInProgress = 0;
 	public static ?string $extraErrorTarget = null;
 	public static ?array $extraErrorInfo = null;
 
@@ -23,77 +24,93 @@ class Log
 		$innerErrorFile = null, $innerErrorLine = null,
 		$innerTrace = null) : string
 	{
-		Lock::ReleaseAllStaticLocks();
-
-		$errorMessage = self::TrimMessage($errorMessage);
-		$innerErrorMessage = self::TrimMessage($innerErrorMessage);
-
-		$error = self::FormatError($errorMessage, $errorNumber, $errorFile,
-			$errorLine, $trace);
-
-		$innerError = '';
-		if ($innerErrorMessage)
+		self::$reportsInProgress++;
+		try
 		{
-			$innerError = self::FormatError($innerErrorMessage, $innerErrorNumber, $innerErrorFile,
-				$innerErrorLine, $innerTrace, "INNER EXCEPTION");
-		}
+			Lock::ReleaseAllStaticLocks();
 
-		$text = self::FormatHttpRequest() . $error . $innerError;
-		if (count($_POST) > 0)
-		{
-			$text .= "===========================================\r\n"
-				. '=> Post:        ' . print_r($_POST, true);
-		}
-		$text .= "===========================================\r\n"
-			. "=> Context:\r\n" . print_r($context, true);
-		if (self::$extraErrorInfo !== null)
-		{
-			$text .= "===========================================\r\n"
-				. '=> Info:        ' . print_r(self::$extraErrorInfo, true);
-		}
+			$errorMessage = self::TrimMessage($errorMessage);
+			$innerErrorMessage = self::TrimMessage($innerErrorMessage);
 
-		$text = self::FixLineEndings($text);
+			$error = self::FormatError($errorMessage, $errorNumber, $errorFile,
+				$errorLine, $trace);
 
-		$filtered = false;
-		if (Context::Settings()->Debug()->showErrors)
-			$textToShow = str_replace(htmlspecialchars("<br>\r\n"), "<br>\r\n", htmlspecialchars($text));
-		else
-		{
-			if(Str::Contains($errorMessage, '/')
-				|| Str::Contains($errorMessage, "\\")
-				|| Str::Contains($errorMessage, '(')
-				|| Str::Contains($errorMessage, ')')
-				|| Str::Contains($errorMessage, '[')
-				|| Str::Contains($errorMessage, ']')
-				|| Str::Contains($errorMessage, ':')
-				|| Str::Contains($errorMessage, ';')
-				|| Str::Contains($errorMessage, '>'))
+			$innerError = '';
+			if ($innerErrorMessage)
 			{
-				$filtered = true;
-				$textToShow = Context::Trans('Se produjo un error');
+				$innerError = self::FormatError($innerErrorMessage, $innerErrorNumber, $innerErrorFile,
+					$innerErrorLine, $innerTrace, "INNER EXCEPTION");
 			}
+
+			$text = self::FormatHttpRequest() . $error . $innerError;
+			if (count($_POST) > 0)
+			{
+				$text .= "===========================================\r\n"
+					. '=> Post:        ' . print_r($_POST, true);
+			}
+			$text .= "===========================================\r\n"
+				. "=> Context:\r\n" . print_r($context, true);
+			if (self::$extraErrorInfo !== null)
+			{
+				$text .= "===========================================\r\n"
+					. '=> Info:        ' . print_r(self::$extraErrorInfo, true);
+			}
+
+			$text = self::FixLineEndings($text);
+
+			$filtered = false;
+			if (Context::Settings()->Debug()->showErrors)
+				$textToShow = str_replace(htmlspecialchars("<br>\r\n"), "<br>\r\n", htmlspecialchars($text));
 			else
-				$textToShow = Context::Trans('Se produjo un error') . ': ' . htmlspecialchars((string)$errorMessage);
+			{
+				if(Str::Contains($errorMessage, '/')
+					|| Str::Contains($errorMessage, "\\")
+					|| Str::Contains($errorMessage, '(')
+					|| Str::Contains($errorMessage, ')')
+					|| Str::Contains($errorMessage, '[')
+					|| Str::Contains($errorMessage, ']')
+					|| Str::Contains($errorMessage, ':')
+					|| Str::Contains($errorMessage, ';')
+					|| Str::Contains($errorMessage, '>'))
+				{
+					$filtered = true;
+					$textToShow = Context::Trans('Se produjo un error');
+				}
+				else
+					$textToShow = Context::Trans('Se produjo un error') . ': ' . htmlspecialchars((string)$errorMessage);
 
-			$linkMail = '<a href="mailto:' . Context::Settings()->GetSupportMail() . '">' . Context::Settings()->GetSupportMail() . '</a>';
-			$textToShow .= '.<p>' . Context::Trans('Por favor, intente nuevamente. De persistir el error, póngase en contacto con soporte enviando un mensaje a {linkMail} describiendo el inconveniente.', ['{linkMail}' => $linkMail]) . '</p>';
+				$linkMail = '<a href="mailto:' . Context::Settings()->GetSupportMail() . '">' . Context::Settings()->GetSupportMail() . '</a>';
+				$textToShow .= '.<p>' . Context::Trans('Por favor, intente nuevamente. De persistir el error, póngase en contacto con soporte enviando un mensaje a {linkMail} describiendo el inconveniente.', ['{linkMail}' => $linkMail]) . '</p>';
+			}
+
+			if($filtered)
+				$text .= '[texto filtrado al usuario].';
+
+			if (Context::Settings()->Log()->LogErrorsToDisk)
+				self::PutToErrorLog($text);
+
+			//Temporalmente no manda mas mails de error de conexión a cdsa.
+			if(Str::Contains($text, 'host: https://cdsa.aacademica.org'))
+				return $textToShow;
+			if(Str::Contains($text, 'TargetUrl: https://cdsa.aacademica.org/services/grid/getFulltextEntries.php'))
+				return $textToShow;
+
+			self::LogErrorSendMail($text);
+
+			return $textToShow;
 		}
+		finally
+		{
+			self::$reportsInProgress--;
+		}
+	}
 
-		if($filtered)
-			$text .= '[texto filtrado al usuario].';
-
-		if (Context::Settings()->Log()->LogErrorsToDisk)
-			self::PutToErrorLog($text);
-
-		//Temporalmente no manda mas mails de error de conexión a cdsa.
-		if(Str::Contains($text, 'host: https://cdsa.aacademica.org'))
-			return $textToShow;
-		if(Str::Contains($text, 'TargetUrl: https://cdsa.aacademica.org/services/grid/getFulltextEntries.php'))
-			return $textToShow;
-
-		self::LogErrorSendMail($text);
-
-		return $textToShow;
+	/**
+	 * Permite al manejador de errores no lanzar excepciones por un aviso que se produce al registrar otro error.
+	 */
+	public static function IsReporting() : bool
+	{
+		return self::$reportsInProgress > 0;
 	}
 
 	public static function LogJsError(string $agent, string $referer, string $errorMessage,

@@ -763,7 +763,7 @@ class clsTbsZip
 			$this->OutputMode = TBSZIP_FILE;
 			if ('' . $File == '')
 				$File = basename($this->ArchFile) . '.zip';
-			$this->OutputHandle = @fopen($File, 'w');
+			$this->OutputHandle = fopen($File, 'w');
 			if ($this->OutputHandle === false)
 			{
 				return $this->RaiseError('Method Flush() cannot overwrite the target file \''

@@ -71,6 +71,9 @@ class CompressedInParentDirectory extends CompressedDirectoryBase
 				IO::Delete($target);
 				IO::Move($tmp, $target);
 			}
+			// AddOrUpdate registra sus fallas sin informarlas: los originales se borran solo si quedaron en el zip.
+			if ($this->IsCompressed() == false)
+				return false;
 			IO::RemoveDirectory($this->path);
 			return true;
 		}
