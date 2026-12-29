@@ -17,6 +17,9 @@ class CompressedInParentDirectory extends CompressedDirectoryBase
 		return dirname($this->path) . '/' . $this->file;
 	}
 
+	/**
+	 * @phpstan-impure La respuesta cambia durante Compress().
+	 */
 	public function IsCompressed() : bool
 	{
 		if (file_exists($this->GetFilename()) == false)

@@ -2,7 +2,7 @@
 	"type": "library",
 	"config": {
 		"platform": {
-			"php": "7.4"
+			"php": "8.3"
 		}
 	},
 	"autoload": {
@@ -14,7 +14,7 @@
 		}
 	},
 	"require": {
-		"php": ">=7.4.0",
+		"php": ">=8.3.0",
 		"defuse/php-encryption": "^2.2",
 		"geoip2/geoip2": "^2.9",
 		"rodrigoq/phpmailersendgrid": "^1.1.0",
