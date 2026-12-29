@@ -669,8 +669,7 @@ class IO
 		}
 		catch(\Exception $e)
 		{
-			if($e->getCode() !== E_WARNING)
-				Log::HandleSilentException($e);
+			Log::HandleSilentException($e);
 		}
 		return 0;
 	}
@@ -808,8 +807,7 @@ class IO
 		}
 		catch(\Exception $e)
 		{
-			if($e->getCode() !== E_WARNING)
-				Log::HandleSilentException($e);
+			self::LogFailureIfStillExists($dir, $e);
 		}
 		return false;
 	}
@@ -826,8 +824,7 @@ class IO
 		}
 		catch(\Exception $e)
 		{
-			if($e->getCode() !== E_WARNING)
-				Log::HandleSilentException($e);
+			self::LogFailureIfStillExists($dir, $e);
 		}
 		return false;
 	}
@@ -984,8 +981,7 @@ class IO
 		}
 		catch(\Exception $e)
 		{
-			if($e->getCode() !== E_WARNING)
-				Log::HandleSilentException($e);
+			self::LogFailureIfStillExists($source, $e);
 		}
 		return false;
 	}
@@ -1052,9 +1048,7 @@ class IO
 		}
 		catch(\Exception $e)
 		{
-			// Si el archivo ya no existe, otro proceso lo borró entre file_exists y unlink.
-			if(file_exists($file))
-				Log::HandleSilentException($e);
+			self::LogFailureIfStillExists($file, $e);
 		}
 		return false;
 	}
@@ -1062,5 +1056,14 @@ class IO
 	public static function Exists(string $file) : bool
 	{
 		return file_exists($file);
+	}
+
+	/**
+	 * Si la ruta ya no existe, otro proceso la quitó después de comprobar su existencia, y no hay un fallo que registrar.
+	 */
+	private static function LogFailureIfStillExists(string $path, \Exception $e) : void
+	{
+		if(file_exists($path))
+			Log::HandleSilentException($e);
 	}
 }
