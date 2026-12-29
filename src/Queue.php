@@ -137,8 +137,11 @@ abstract class Queue
 			$this->MoveToSuccess($file);
 			return true;
 		}
-		catch(\Exception $ex)
+		catch(\Throwable $ex)
 		{
+			// Un \Error (por ejemplo, de tipos) también es una falla del ítem: no debe cortar la corrida ni dejarlo en «running»
+			if ($ex instanceof \Exception == false)
+				$ex = new \Exception($ex->getMessage(), 0, $ex);
 			$finalPlace = $this->MoveToFailed($file);
 			$this->SaveException($finalPlace . '.error.txt', $ex);
 			return false;
@@ -235,6 +238,33 @@ abstract class Queue
 			throw new ErrorException('Debe indicar un ProcessorClass o implementarse un ProcessItem');
 
 		return $this->Call($this->processorClass, $function, $params);
+	}
+
+	/**
+	 * Reescribe los ítems que todavía esperan en la cola; los que ya se están procesando no se tocan.
+	 *
+	 * @param callable(array):array $update Recibe el ítem (`function` y `params`) y lo devuelve como debe quedar.
+	 */
+	protected function UpdateQueued(callable $update) : void
+	{
+		$lock = new QueueLock($this->path);
+		try
+		{
+			$lock->LockWrite();
+			foreach(IO::GetFilesFullPath($this->GetQueuePath('queued'), '.json') as $file)
+			{
+				$data = json_decode((string)file_get_contents($file), true, 512, JSON_INVALID_UTF8_SUBSTITUTE);
+				if(is_array($data) == false || isset($data['function'], $data['params']) == false)
+					continue;
+				$updated = $update($data);
+				if($updated !== $data)
+					file_put_contents($file, json_encode($updated, JSON_INVALID_UTF8_SUBSTITUTE));
+			}
+		}
+		finally
+		{
+			$lock->Release();
+		}
 	}
 
 	private function CreateFile(array $data) : void

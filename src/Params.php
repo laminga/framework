@@ -53,6 +53,17 @@ class Params
 		return $ret;
 	}
 
+	/**
+	 * Un parámetro de texto de la dirección. Uno enviado como lista (`?q[]=x`) no es un texto y se toma como ausente.
+	 */
+	public static function SafeGetText(string $param, string $default = '') : string
+	{
+		$value = self::SafeGet($param, $default);
+		if (is_array($value))
+			return $default;
+		return (string)$value;
+	}
+
 	//Método usado en mapas.
 	public static function Get(string $key, $default = null)
 	{
