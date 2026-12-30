@@ -9,6 +9,8 @@ use GeoIp2\Record\Country;
 
 class GeoIp
 {
+	private const COUNTRY_DATABASE = 'GeoLite2-Country/GeoLite2-Country.mmdb';
+
 	private static Reader $geoDbCity;
 	private static Reader $geoDbCountry;
 
@@ -114,7 +116,7 @@ class GeoIp
 	{
 		if(isset(self::$geoDbCountry) == false)
 		{
-			$file = self::SolvePath('GeoLite2-Country/GeoLite2-Country.mmdb');
+			$file = self::SolvePath(self::COUNTRY_DATABASE);
 			self::$geoDbCountry = new Reader($file);
 		}
 		return self::$geoDbCountry;
@@ -122,13 +124,24 @@ class GeoIp
 
 	private static function SolvePath(string $path) : string
 	{
+		$file = self::FindPath($path);
+		if ($file == '')
+			throw new ErrorException(Context::Trans('Directorio no encontrado para ') . $path);
+		return $file;
+	}
+
+	/**
+	 * @return string Vacío si la base no está instalada.
+	 */
+	private static function FindPath(string $path) : string
+	{
 		$dir1 = Context::Paths()->GetFrameworkDataPath();
 		if ($dir1 != '' && file_exists($dir1 . '/' . $path))
 			return $dir1 . '/' . $path;
 		$dir2 = Context::Paths()->GetStorageRoot() . '/geoip';
 		if (file_exists($dir2 . '/' . $path))
 			return $dir2 . '/' . $path;
-		throw new ErrorException(Context::Trans('Directorio no encontrado para ') . $path);
+		return '';
 	}
 
 	private static function GetGeoDbCity() : Reader
@@ -196,12 +209,18 @@ class GeoIp
 		}
 	}
 
+	// Si falta la base devuelve null sin interrumpir: las páginas cuentan cada visita con este método.
 	public static function GetCountry(string $ip) : ?Country
 	{
+		if ($ip == '')
+			return null;
+		if (self::FindPath(self::COUNTRY_DATABASE) == '')
+		{
+			self::ReportMissingCountryDatabase();
+			return null;
+		}
 		try
 		{
-			if ($ip == '')
-				return null;
 			$record = self::GetGeoDbCountry()->country($ip);
 			return $record->country;
 		}
@@ -212,6 +231,21 @@ class GeoIp
 		catch(\InvalidArgumentException $e)
 		{
 			return null;
+		}
+	}
+
+	// Se avisa una sola vez por día porque cada error registrado se envía por correo.
+	private static function ReportMissingCountryDatabase() : void
+	{
+		$folder = Context::Paths()->GetStorageRoot() . '/geoip';
+		$marker = $folder . '/missing-country-database.txt';
+		$today = date('Y-m-d');
+		if (file_exists($marker) == false || IO::ReadAllText($marker) != $today)
+		{
+			IO::EnsureExists($folder);
+			IO::WriteAllText($marker, $today);
+			$error = new ErrorException('Falta la base de geolocalización ' . self::COUNTRY_DATABASE . '. Las visitas se cuentan sin país.');
+			Log::LogException($error, true);
 		}
 	}
 
