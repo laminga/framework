@@ -171,6 +171,8 @@ abstract class Queue
 			IO::ClearFilesOlderThan($clean, $this->clearLogOlderThanDays);
 		}
 
+		$this->FailInterrupted();
+
 		$total = 0;
 
 		$max = $this->maxToProcess;
@@ -201,6 +203,84 @@ abstract class Queue
 			'total' => $total,
 			'formatted' => $this->FormatResults($done, $sucess, $failed, $total),
 		];
+	}
+
+	/**
+	 * Lo que hay en «running» al empezar quedó de una corrida que se cortó: el bloqueo impide que otra lo esté procesando. Pasa a
+	 * «failed» y no a la cola, porque el propio ítem puede ser lo que cortó el proceso.
+	 */
+	private function FailInterrupted() : void
+	{
+		foreach (IO::GetFilesFullPath($this->GetQueuePath('running'), '.json') as $file)
+		{
+			$finalPlace = $this->MoveToFailed($file);
+			$this->SaveException($finalPlace . '.error.txt', new ErrorException('El proceso se interrumpió antes de terminar este ítem.'));
+		}
+	}
+
+	/**
+	 * Devuelve a la cola un ítem que falló, para que lo procese la próxima corrida.
+	 *
+	 * @param string $name El nombre de su archivo en la carpeta «failed».
+	 *
+	 * @return bool False si ya no está entre los que fallaron.
+	 */
+	public function RetryFailed(string $name) : bool
+	{
+		$lock = new QueueLock($this->path);
+		try
+		{
+			$lock->LockWrite();
+			$file = $this->FailedFile($name);
+			if ($file == '')
+				return false;
+			$this->MoveToPath($file, 'queued');
+			IO::Delete($file . '.error.txt');
+			return true;
+		}
+		finally
+		{
+			$lock->Release();
+		}
+	}
+
+	/**
+	 * Elimina un ítem que falló, con su error.
+	 *
+	 * @param string $name El nombre de su archivo en la carpeta «failed».
+	 *
+	 * @return bool False si ya no está entre los que fallaron.
+	 */
+	public function DiscardFailed(string $name) : bool
+	{
+		$lock = new QueueLock($this->path);
+		try
+		{
+			$lock->LockWrite();
+			$file = $this->FailedFile($name);
+			if ($file == '')
+				return false;
+			IO::Delete($file);
+			IO::Delete($file . '.error.txt');
+			return true;
+		}
+		finally
+		{
+			$lock->Release();
+		}
+	}
+
+	/**
+	 * El nombre puede venir de un pedido: solo vale el de un archivo de la carpeta, sin otra ruta.
+	 */
+	private function FailedFile(string $name) : string
+	{
+		if (basename($name) !== $name || Str::EndsWith($name, '.json') == false)
+			return '';
+		$file = $this->GetQueuePath('failed') . '/' . $name;
+		if (is_file($file) == false)
+			return '';
+		return $file;
 	}
 
 	private function FormatResults(int $done, int $success, int $failed, int $total) : string
