@@ -4,6 +4,11 @@ namespace minga\framework;
 
 class Crawlers
 {
+	/**
+	 * Cómo se presentan los que no están en la lista. Los teléfonos Cubot llevan la marca en la identificación de su navegador.
+	 */
+	private const NAMES_PATTERN = '/(?<!cu)bot\b|crawl|spider|scrap(er|y|ing)|fetch|monitor/i';
+
 	private static ?bool $isBoot = null;
 
 	public static function UserAgentIsCrawler() : bool
@@ -14,18 +19,17 @@ class Crawlers
 			return true;
 
 		if (self::$isBoot === null)
-		{
-			self::$isBoot = false;
-			foreach(self::GetCrawlers() as $bot)
-			{
-				if (Str::Contains($agent, $bot))
-				{
-					self::$isBoot = true;
-					break;
-				}
-			}
-		}
+			self::$isBoot = self::IsCrawlerAgent($agent);
 		return self::$isBoot;
+	}
+
+	/**
+	 * Es un crawler si está en la lista o si se presenta como tal (bot, crawler, spider...).
+	 */
+	public static function IsCrawlerAgent(string $agent) : bool
+	{
+		return Str::ContainsAny($agent, array_values(self::GetCrawlers()))
+			|| preg_match(self::NAMES_PATTERN, $agent) === 1;
 	}
 
 	public static function GetCrawlers() : array
