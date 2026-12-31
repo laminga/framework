@@ -4,7 +4,9 @@ namespace minga\framework;
 
 class ExifTool
 {
-	/** Desde, hasta, desplazamiento y máscara, como los pide mb_encode_numericentity. */
+	/**
+	 * Desde, hasta, desplazamiento y máscara, como los pide mb_encode_numericentity.
+	 */
 	private const NON_ASCII = [0x80, 0x10FFFF, 0, 0x1FFFFF];
 
 	public static function GetBinary() : string

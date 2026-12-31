@@ -5,7 +5,9 @@ namespace minga\framework;
 class Qpdf
 {
 	private const EXIT_OK = 0;
-	/** El archivo se generó, pero el original tenía defectos que se repararon al leerlo. */
+	/**
+	 * El archivo se generó, pero el original tenía defectos que se repararon al leerlo.
+	 */
 	private const EXIT_WARNINGS = 3;
 
 	/**
