@@ -8,6 +8,7 @@ use minga\framework\Context;
 use minga\framework\ExifTool;
 use minga\framework\IO;
 use minga\framework\Str;
+use minga\framework\System;
 
 /**
  * @group aislada
@@ -21,6 +22,8 @@ class ExifToolTest extends TestCaseBase
 	{
 		if(file_exists(ExifTool::GetBinary()) == false && file_exists(Str::Replace(ExifTool::GetBinary(), '"', '') . ".exe") == false)
 			$this->markTestSkipped('No está instalado ExifTool.');
+		if (System::RunCommandRaw(ExifTool::GetBinary() . ' -ver 2>&1')['return'] != 0)
+			$this->markTestSkipped('ExifTool está instalado pero no se puede ejecutar (requiere Perl).');
 
 		$this->testFile = IO::GetTempFilename() . '.pdf';
 		IO::Copy(Context::Paths()->GetFrameworkTestDataPath() . '/test_file.pdf', $this->testFile);
