@@ -60,6 +60,12 @@ class Settings
 	public bool $useOpenIdFacebook = false;
 	public bool $useOpenIdGoogle = false;
 
+	// Con true, quien no ingresó se registra desde «Crear un perfil» o «Crear un evento», como antes de «Registrarse».
+	public bool $useOldSignup = false;
+
+	// Último día (AAAA-MM-DD) en que la portada muestra el video de presentación del sitio; vacío, sin límite.
+	public string $showPresentationUntil = '';
+
 	public bool $useEprints = false;
 
 	public bool $normalizeNames = false;

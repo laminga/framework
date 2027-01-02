@@ -216,9 +216,14 @@ class Date
 		return $parts[0] . '/' . $parts[1] . '/' . $parts[2];
 	}
 
+	/**
+	 * La fecha en hora argentina y con 24 horas, sin depender de la zona horaria de PHP.
+	 *
+	 * @param int $date El momento real (`time()`): el de `ArNow` ya viene corrido y restaría dos veces las tres horas.
+	 */
 	public static function UserFormattedAr(int $date) : string
 	{
-		return date("d/m/Y g:i:s (\G\M\T-3)", $date - 60 * 60 * 3);
+		return gmdate("d/m/Y H:i:s (\G\M\T-3)", $date - 60 * 60 * 3);
 	}
 
 	public static function DbArNow() : string

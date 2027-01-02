@@ -4,7 +4,9 @@ namespace minga\framework;
 
 class ExifTool
 {
-	/** Desde, hasta, desplazamiento y máscara, como los pide mb_encode_numericentity. */
+	/**
+	 * Desde, hasta, desplazamiento y máscara, como los pide mb_encode_numericentity.
+	 */
 	private const NON_ASCII = [0x80, 0x10FFFF, 0, 0x1FFFFF];
 
 	public static function GetBinary() : string
@@ -22,7 +24,8 @@ class ExifTool
 		$authors = self::PrepareText($authors);
 
 		// XMP-dc:Creator es el autor que muestran los lectores cuando el PDF ya trae metadatos XMP.
-		$args = '-overwrite_original -E -Producer="AAcademica.org" -Author='
+		// -m: sin esto no escribe en un PDF con defectos menores en sus metadatos, como los XMP mal armados de PDFCreator.
+		$args = '-m -overwrite_original -E -Producer="AAcademica.org" -Author='
 			. $authors . ' -XMP-dc:Creator=' . $authors . ' -Title=' . $title . ' "' . $file . '"';
 
 		$ret = self::Run($args);
@@ -44,7 +47,8 @@ class ExifTool
 
 	private static function Run(string $args) : bool
 	{
-		$ret = System::RunCommandRaw(self::GetBinary() . ' ' . $args);
+		// El motivo de una falla sale por la salida de errores.
+		$ret = System::RunCommandRaw(self::GetBinary() . ' ' . $args . ' 2>&1');
 		if ($ret['return'] != 0)
 		{
 			$text = 'ExifTool salió con error (código: ' . $ret['return'] . ', error: ' . $ret['output'] . '). '

@@ -116,6 +116,8 @@ class HtmlFilter
 		]);
 		$config->set("Attr.AllowedFrameTargets", ['_blank']);
 		$config->set("CSS.MaxImgLength", '5000px');
+		// Sin esto, a la imagen sin texto alternativo le pone el final del src: en las pegadas, un pedazo de base64.
+		$config->set('Attr.DefaultImageAlt', '');
 
 		//Urls permitidas en iframes, youtube y vimeo.
 		$config->set('HTML.SafeIframe', true);

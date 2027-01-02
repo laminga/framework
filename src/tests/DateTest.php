@@ -20,6 +20,23 @@ class DateTest extends TestCaseBase
 		Date::FormattedDateToDateTime('random text');
 	}
 
+	public function testUserFormattedArIsArgentineTimeIn24HoursInAnyTimeZone() : void
+	{
+		$previous = date_default_timezone_get();
+		try
+		{
+			foreach (['UTC', 'America/Argentina/Buenos_Aires'] as $zone)
+			{
+				date_default_timezone_set($zone);
+				$this->assertSame('30/12/2026 19:20:27 (GMT-3)', Date::UserFormattedAr(gmmktime(22, 20, 27, 12, 30, 2026)));
+			}
+		}
+		finally
+		{
+			date_default_timezone_set($previous);
+		}
+	}
+
 	public function testDateNotPast() : void
 	{
 		$this->assertEquals(Date::DateNotPast('', 1), false);
