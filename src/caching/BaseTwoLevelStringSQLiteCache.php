@@ -123,9 +123,9 @@ class BaseTwoLevelStringSQLiteCache
 		return $ret;
 	}
 
-	public function HasData($key1, $key2, &$value = null) : bool
+	public function HasData($key1, $key2, &$value = null, bool $overriteTwoState = false) : bool
 	{
-		if (Context::Settings()->Cache()->Enabled !== CacheSettings::Enabled)
+		if (Context::Settings()->Cache()->Enabled !== CacheSettings::Enabled && $overriteTwoState == false)
 			return false;
 
 		$levelKey = ($key2 === null ? null : $key1);

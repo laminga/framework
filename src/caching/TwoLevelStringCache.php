@@ -18,9 +18,9 @@ class TwoLevelStringCache
 		$this->cache->Clear($key1, $key2 = null);
 	}
 
-	public function HasData($key1, $key2, &$out = null) : bool
+	public function HasData($key1, $key2, &$out = null, bool $overriteTwoState = false) : bool
 	{
-		return $this->cache->HasData($key1, $key2, $out);
+		return $this->cache->HasData($key1, $key2, $out, $overriteTwoState);
 	}
 
 	public function PutDataIfMissing($key1, $key2, $value) : void

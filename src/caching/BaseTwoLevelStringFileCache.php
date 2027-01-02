@@ -47,9 +47,9 @@ class BaseTwoLevelStringFileCache
 		IO::Delete($fileRaw);
 	}
 
-	public function HasData($key1, $key2, &$value = null) : bool
+	public function HasData($key1, $key2, &$value = null, bool $overriteTwoState = false) : bool
 	{
-		if (Context::Settings()->Cache()->Enabled !== CacheSettings::Enabled)
+		if (Context::Settings()->Cache()->Enabled !== CacheSettings::Enabled && $overriteTwoState == false)
 			return false;
 
 		$file = $this->ResolveFilename($key1, $key2);
